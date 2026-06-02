@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Portfolio CMS</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="dark-theme">
+  
+  <!-- Auth Overlay -->
+  <div class="auth-overlay" id="auth-overlay">
+    <div class="auth-card">
+      <i class="fa-solid fa-lock auth-icon"></i>
+      <h2>Admin Authentication</h2>
+      <p>Enter the administrator passcode to access the CMS panel.</p>
+      <form id="auth-form">
+        <div class="form-group">
+          <input type="password" id="admin-passcode-input" required placeholder=" ">
+          <label for="admin-passcode-input">Passcode</label>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 1rem;">
+          Authenticate
+        </button>
+      </form>
+      <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Return to Portfolio</a>
+    </div>
+  </div>
+
+  <!-- Admin Main Dashboard Wrapper -->
+  <div class="admin-wrapper" id="admin-wrapper" style="display: none;">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-brand">
+        <a href="index.html">
+          <span class="logo-accent">&lt;</span>Alex<span class="logo-accent">.M /&gt;</span>
+        </a>
+        <span class="panel-tag">Console</span>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-tabactive" data-tab="projects-tab" id="btn-tab-projects">
+          <i class="fa-solid fa-cubes"></i> Projects
+        </button>
+        <button class="nav-tab" data-tab="messages-tab" id="btn-tab-messages">
+          <i class="fa-solid fa-envelope-open-text"></i> Inquiries
+          <span class="unread-count" id="inbox-count" style="display: none;">0</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary logout-btn" id="logout-btn" style="width: 100%; justify-content: center;">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Panel -->
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <h1>Dashboard Control</h1>
+        <div class="admin-user-profile">
+          <span>Administrator</span>
+          <div class="avatar"><i class="fa-solid fa-user-shield"></i></div>
+        </div>
+      </header>
+
+      <!-- Stat Cards -->
+      <section class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-folder-open"></i></div>
+          <div class="stat-details">
+            <span class="stat-label">Total Projects</span>
+            <strong class="stat-number" id="stat-projects-count">0</strong>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon message-icon"><i class="fa-solid fa-envelope"></i></div>
+          <div class="stat-details">
+            <span class="stat-label">Inquiries Received</span>
+            <strong class="stat-number" id="stat-messages-count">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Projects Section Content -->
+      <section id="projects-tab" class="tab-content active">
+        <div class="content-header">
+          <h2>Manage Projects</h2>
+          <button class="btn btn-primary" id="add-project-btn">
+            <i class="fa-solid fa-plus"></i> Add New Project
+          </button>
+        </div>
+        <div class="table-container">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Technologies</th>
+                <th>Created At</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="projects-table-body">
+              <!-- Dynamically loaded projects -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Messages Section Content -->
+      <section id="messages-tab" class="tab-content">
+        <div class="content-header">
+          <h2>Client Inquiries</h2>
+        </div>
+        <div class="table-container">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Sender</th>
+                <th>Email</th>
+                <th>Subject</th>
+                <th>Message</th>
+                <th>Date</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="messages-table-body">
+              <!-- Dynamically loaded messages -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add/Edit Project Modal Overlay -->
+  <div class="modal-overlay" id="admin-project-modal" aria-hidden="true">
+    <div class="modal-container" style="max-width: 650px;">
+      <button class="modal-close" id="admin-modal-close" aria-label="Close modal">&times;</button>
+      <div class="modal-content" style="padding: 2.5rem;">
+        <h2 id="modal-form-title" style="margin-bottom: 2rem; font-size: 1.8rem;">Add Project</h2>
+        
+        <form id="project-form" class="contact-form">
+          <input type="hidden" id="edit-project-id" value="">
+          
+          <div class="form-group">
+            <input type="text" id="project-title" required placeholder=" ">
+            <label for="project-title">Project Title</label>
+          </div>
+          
+          <div class="form-group">
+            <select id="project-category" required class="form-select">
+              <option value="" disabled selected hidden></option>
+              <option value="Frontend">Frontend</option>
+              <option value="Backend">Backend</option>
+              <option value="Fullstack">Fullstack</option>
+            </select>
+            <label for="project-category" class="select-label">Category</label>
+          </div>
+          
+          <div class="form-group">
+            <input type="text" id="project-tech" required placeholder=" ">
+            <label for="project-tech">Technologies (comma-separated, e.g. React, Node.js)</label>
+          </div>
+          
+          <div class="form-group">
+            <input type="url" id="project-image" required placeholder=" ">
+            <label for="project-image">Image URL</label>
+          </div>
+          
+          <div class="form-group">
+            <input type="url" id="project-live" placeholder=" ">
+            <label for="project-live">Live Demo URL (Optional)</label>
+          </div>
+          
+          <div class="form-group">
+            <input type="url" id="project-github" placeholder=" ">
+            <label for="project-github">GitHub Repository URL (Optional)</label>
+          </div>
+          
+          <div class="form-group">
+            <textarea id="project-desc" rows="4" required placeholder=" "></textarea>
+            <label for="project-desc">Description</label>
+          </div>
+          
+          <button type="submit" class="btn btn-primary form-submit-btn" style="width: 100%; justify-content: center; border-radius: 8px;">
+            Save Project <i class="fa-solid fa-save"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/admin.js"></script>
+</body>
+</html>
